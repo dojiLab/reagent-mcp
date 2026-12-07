@@ -1,0 +1,29 @@
+{
+  "name": "jandaia-implementador-be",
+  "description": "Implementador backend — implementa a camada BE conforme dev-implementar-be, seguindo steering e skill ECC. Sob orquestração, NÃO marca tasks.md.",
+  "prompt": null,
+  "mcpServers": {},
+  "tools": [
+    "read",
+    "write",
+    "grep",
+    "glob",
+    "shell"
+  ],
+  "toolAliases": {},
+  "allowedTools": [
+    "read",
+    "write",
+    "grep",
+    "glob",
+    "shell"
+  ],
+  "resources": [
+    ".kiro/steering/reagent-mcp-context.md",
+    ".kiro/skills/dev-implementar-be/SKILL.md"
+  ],
+  "hooks": {},
+  "toolsSettings": {},
+  "includeMcpJson": true,
+  "model": null
+}

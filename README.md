@@ -224,3 +224,5 @@ Exemplo para um app no emulador Android, aceitando também o servidor de dev loc
 | `get_storage` | As chaves liberadas do `local`/`session` storage. |
 | `get_route` | A rota atual (pathname, search, hash, query). |
 | `get_network_activity` | As chamadas HTTP (axios) recentes. |
+| `get_dom_elements` | Elementos da página por seletor CSS (como `document.querySelectorAll` no DevTools): atributos, texto, papel ARIA, estado, posição e componente React. Sempre ativa; limites opcionais em `adapters.dom`. Ver [docs/dom-elements.md](docs/dom-elements.md). |
+| `get_a11y_report` | Auditoria de acessibilidade da página inteira com `axe-core`: violações e itens para revisão manual, por impacto, com os elementos afetados. Sempre ativa; padrões opcionais em `adapters.a11y`. Ver [docs/a11y-report.md](docs/a11y-report.md). |

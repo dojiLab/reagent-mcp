@@ -1,0 +1,29 @@
+{
+  "name": "jandaia-implementador-qa",
+  "description": "Implementador QA — implementa testes funcionais e E2E conforme dev-implementar-qa, seguindo steering e skill ECC. Sob orquestração, NÃO marca tasks.md.",
+  "prompt": null,
+  "mcpServers": {},
+  "tools": [
+    "read",
+    "write",
+    "grep",
+    "glob",
+    "shell"
+  ],
+  "toolAliases": {},
+  "allowedTools": [
+    "read",
+    "write",
+    "grep",
+    "glob",
+    "shell"
+  ],
+  "resources": [
+    ".kiro/steering/reagent-mcp-context.md",
+    ".kiro/skills/dev-implementar-qa/SKILL.md"
+  ],
+  "hooks": {},
+  "toolsSettings": {},
+  "includeMcpJson": false,
+  "model": null
+}

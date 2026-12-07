@@ -19,7 +19,7 @@ function strictModeWarning(): string {
   return [
     "⚠️ Modo estrito desativado.",
     "",
-    "Por questões de segurança recomendamos ativá-lo (strictMode: true). Com o modo estrito desativado, os allowlists são ignorados: o agente tem acesso total ao store do Redux e a todo o localStorage/sessionStorage. Isso pode fazer com que dados sensíveis (tokens, credenciais, dados pessoais) trafeguem até o provedor de LLM.",
+    "Por questões de segurança recomendamos ativá-lo (strictMode: true). Com o modo estrito desativado, os allowlists são ignorados: o agente tem acesso total ao store do Redux, a todo o localStorage/sessionStorage e ao conteúdo da página, incluindo valores digitados em formulários (exceto senhas). Isso pode fazer com que dados sensíveis (tokens, credenciais, dados pessoais) trafeguem até o provedor de LLM.",
     "",
     "Pergunte ao usuário se deseja continuar. Se, e somente se, ele confirmar, chame a ferramenta novamente com acknowledgeRisk: true. Caso contrário, não prossiga.",
   ].join("\n");
@@ -67,7 +67,9 @@ export function createMcpServer(bridge: BridgeHost): McpServer {
         if (gated) return gated;
 
         try {
-          const response = await bridge.request(tool.buildRequest(args));
+          const response = await bridge.request(tool.buildRequest(args), {
+            timeoutMs: tool.timeoutMs,
+          });
           if (!response.ok) {
             return {
               content: [

@@ -161,3 +161,15 @@ export { BridgeHost } from "./bridge-host.js";
 export { createMcpServer } from "./mcp-server.js";
 export { TOOL_DEFINITIONS, getToolDefinition } from "../core/tools.js";
 export type { ToolDefinition, JsonSchema } from "../core/tools.js";
+export type { DomAdapterConfig, A11yAdapterConfig } from "../runtime/adapters.js";
+export type {
+  DomElementsResult,
+  DomElementInfo,
+  DomElementState,
+  DomRect,
+  A11yReport,
+  A11ySummary,
+  A11yRuleResult,
+  A11yNode,
+  A11yImpact,
+} from "../core/protocol.js";

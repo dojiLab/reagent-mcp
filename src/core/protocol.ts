@@ -22,7 +22,9 @@ export type BridgeRequest =
   | { type: "get_redux_state"; path?: string }
   | { type: "get_storage"; area: "local" | "session"; keys?: string[] }
   | { type: "get_route" }
-  | { type: "get_network_activity"; limit?: number };
+  | { type: "get_network_activity"; limit?: number }
+  | { type: "get_dom_elements"; selector: string; limit?: number }
+  | { type: "get_a11y_report"; tags?: string[] };
 
 /** Responses: runtime -> MCP server. */
 export interface BridgeResponse {
@@ -88,4 +90,114 @@ export interface AppSnapshot {
   /** Whether the runtime is running in strict mode. */
   strictMode: boolean;
   capturedAt: string;
+}
+
+/** Result returned by get_dom_elements. */
+export interface DomElementsResult {
+  /** Selector as received (trimmed). */
+  selector: string;
+  /** Number of elements matched in the document. */
+  total: number;
+  /** Max number of elements actually applied to this query. */
+  limit: number;
+  /** True when total > limit. */
+  truncated: boolean;
+  /** Ignored adapters.dom values. Omitted when empty. */
+  warnings?: string[];
+  elements: DomElementInfo[];
+}
+
+/** Description of one DOM element, filtered according to strict mode. */
+export interface DomElementInfo {
+  tag: string;
+  id?: string;
+  classes: string[];
+  /** Up to 5 nearest ancestors, e.g. "div#app > form.login > button". */
+  path: string;
+  /** React component that rendered the element. Best effort. */
+  component?: string;
+  attributes: Record<string, string>;
+  text: string;
+  textTruncated: boolean;
+  childElementCount: number;
+  role?: string;
+  accessibleName?: string;
+  state: DomElementState;
+  rect: DomRect;
+}
+
+export interface DomElementState {
+  visible: boolean;
+  disabled: boolean;
+  focused: boolean;
+  /** checkbox / radio. */
+  checked?: boolean;
+  /** option. */
+  selected?: boolean;
+  /** Free-text controls, password and contenteditable. */
+  filled?: boolean;
+  /**
+   * Control value, when the mode allows it: option and button values in both
+   * modes; free-text and contenteditable values only outside strict mode.
+   * Never set for passwords.
+   */
+  value?: string;
+  valueTruncated?: boolean;
+  /** select: selected options (value + text), in both modes. */
+  selectedOptions?: { value: string; text: string }[];
+}
+
+/** Element box relative to the viewport (named to avoid the global DOMRect). */
+export interface DomRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Whether the rect intersects the current viewport. */
+  inViewport: boolean;
+}
+
+export type A11yImpact = "critical" | "serious" | "moderate" | "minor";
+
+/** Result returned by get_a11y_report. */
+export interface A11yReport {
+  /** Ignored adapters.a11y values. Omitted when empty. */
+  warnings?: string[];
+  summary: A11ySummary;
+  violations: A11yRuleResult[];
+  /** axe-core "incomplete": needs manual review. */
+  needsReview: A11yRuleResult[];
+}
+
+export interface A11ySummary {
+  /** Rule tags used in this audit. */
+  tags: string[];
+  /** Number of violated rules per impact. */
+  violationsByImpact: Record<A11yImpact, number>;
+  needsReview: number;
+  passed: number;
+  inapplicable: number;
+  axeVersion: string;
+}
+
+export interface A11yRuleResult {
+  id: string;
+  impact?: A11yImpact;
+  description: string;
+  help: string;
+  helpUrl: string;
+  tags: string[];
+  /** Number of affected elements found by axe-core. */
+  total: number;
+  /** True when total > nodes.length. */
+  truncated: boolean;
+  nodes: A11yNode[];
+}
+
+/** Affected element: own selector + get_dom_elements description + axe message. */
+export interface A11yNode extends DomElementInfo {
+  /** Own selector (id, tag, :nth-of-type). Never axe-core's target. */
+  selector: string;
+  /** axe-core failureSummary, with protected values masked. */
+  message: string;
 }

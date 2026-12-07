@@ -17,6 +17,8 @@
 import { applyLimits, DEFAULT_LIMITS, type Limits } from "../core/limits.js";
 import type { AppSnapshot, BridgeRequest } from "../core/protocol.js";
 import { NetworkCapture, resolveBodyOptions } from "./network-capture.js";
+import { queryDomElements, resolveDomLimits } from "./dom-query.js";
+import { resolveA11yLimits, runA11yAudit } from "./a11y-audit.js";
 import {
   filterReduxState,
   readAllStorage,
@@ -43,7 +45,7 @@ export interface RuntimeHandler {
   adapterNames: string[];
   strictMode: boolean;
   /** Answer one diagnostic request against live app state. */
-  handle: (request: BridgeRequest) => unknown;
+  handle: (request: BridgeRequest) => unknown | Promise<unknown>;
   /** Build the current app snapshot. */
   snapshot: () => AppSnapshot;
 }
@@ -74,6 +76,12 @@ export function createRequestHandler(
   if (adapters.router) adapterNames.push("router");
   if (adapters.network) adapterNames.push("network");
 
+  // DOM querying needs no registration: it is on whenever there is a document.
+  const domAvailable = typeof document !== "undefined";
+  const domLimits = resolveDomLimits(adapters.dom, limits.maxEntries);
+  const a11yLimits = resolveA11yLimits(adapters.a11y, limits.maxEntries);
+  if (domAvailable) adapterNames.push("dom", "a11y");
+
   const snapshot = (): AppSnapshot => ({
     connected: true,
     sessionId,
@@ -84,7 +92,7 @@ export function createRequestHandler(
     capturedAt: new Date().toISOString(),
   });
 
-  const handle = (request: BridgeRequest): unknown => {
+  const handle = (request: BridgeRequest): unknown | Promise<unknown> => {
     switch (request.type) {
       case "get_app_snapshot":
         return snapshot();
@@ -139,6 +147,27 @@ export function createRequestHandler(
         }
         // Apply depth/entry limits: captured bodies may be deep or cyclic.
         return applyLimits(networkCapture.recent(request.limit), limits);
+      }
+
+      case "get_dom_elements": {
+        if (!domAvailable) {
+          throw new Error("dom is not available in this environment");
+        }
+        return queryDomElements(document, request, {
+          strictMode,
+          limits: domLimits,
+        }).then((result) => applyLimits(result, limits));
+      }
+
+      case "get_a11y_report": {
+        if (!domAvailable) {
+          throw new Error("dom is not available in this environment");
+        }
+        return runA11yAudit(document, request, {
+          strictMode,
+          limits: a11yLimits,
+          configTags: adapters.a11y?.tags,
+        }).then((report) => applyLimits(report, limits));
       }
 
       default: {

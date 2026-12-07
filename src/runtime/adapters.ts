@@ -118,11 +118,41 @@ export interface NetworkAdapterConfig {
   body?: NetworkBodyCaptureConfig;
 }
 
+/**
+ * Optional limits for get_dom_elements. DOM querying is always available in a
+ * browser; this config only tunes the defaults. Invalid values are ignored and
+ * reported as warnings in each response.
+ */
+export interface DomAdapterConfig {
+  /** Default and ceiling for elements per query. Positive integer. Default 20. */
+  max?: number;
+  /** Max text length per element (text, values, script text). Positive integer. Default 200. */
+  maxText?: number;
+}
+
+/**
+ * Optional defaults for get_a11y_report. The audit is always available in a
+ * browser; this config only tunes defaults. Invalid values are ignored and
+ * reported as warnings in each report.
+ */
+export interface A11yAdapterConfig {
+  /** Default rule tags. Non-empty list of known axe-core tags. Default WCAG 2.0/2.1/2.2 A and AA. */
+  tags?: string[];
+  /** Affected elements listed per rule. Positive integer. Default 10. */
+  maxNodes?: number;
+  /** Max text length in each affected element description. Positive integer. Default 200. */
+  maxText?: number;
+}
+
 export interface AdaptersConfig {
   redux?: ReduxAdapterConfig;
   storage?: StorageAdapterConfig;
   router?: RouterAdapterConfig;
   network?: NetworkAdapterConfig;
+  /** Optional. DOM querying is always on in a browser; this only tunes limits. */
+  dom?: DomAdapterConfig;
+  /** Optional. The a11y audit is always on in a browser; this only tunes defaults. */
+  a11y?: A11yAdapterConfig;
 }
 
 /** Parse a location into a route summary. */

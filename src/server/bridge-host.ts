@@ -144,7 +144,10 @@ export class BridgeHost {
   }
 
   /** Send a request to the connected runtime and await its response. */
-  request(request: BridgeRequest): Promise<BridgeResponse> {
+  request(
+    request: BridgeRequest,
+    options: { timeoutMs?: number } = {}
+  ): Promise<BridgeResponse> {
     if (!this.session) {
       return Promise.reject(new Error("application not connected"));
     }
@@ -159,7 +162,7 @@ export class BridgeHost {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error("runtime request timed out"));
-      }, this.opts.requestTimeoutMs ?? 5000);
+      }, options.timeoutMs ?? this.opts.requestTimeoutMs ?? 5000);
 
       this.pending.set(id, { resolve, reject, timer });
       this.session!.socket.send(JSON.stringify(envelope));

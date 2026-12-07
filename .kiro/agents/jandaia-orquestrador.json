@@ -1,0 +1,33 @@
+{
+  "name": "jandaia-orquestrador",
+  "description": "Orquestrador de lote — executa o grafo de implementação, dispara implementadores via delegate, aplica retry com circuit breaker e marca tasks.md somente após APROVADO.",
+  "prompt": null,
+  "mcpServers": {},
+  "tools": [
+    "read",
+    "write",
+    "grep",
+    "glob",
+    "delegate",
+    "todo",
+    "shell"
+  ],
+  "toolAliases": {},
+  "allowedTools": [
+    "read",
+    "grep",
+    "glob",
+    "delegate",
+    "todo",
+    "shell",
+    "write"
+  ],
+  "resources": [
+    ".kiro/steering/reagent-mcp-context.md",
+    "../reagent-mcp-docs/.jandaia/fluxos/fluxo-lote.md"
+  ],
+  "hooks": {},
+  "toolsSettings": {},
+  "includeMcpJson": false,
+  "model": null
+}

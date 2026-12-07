@@ -40,6 +40,8 @@ export interface ToolDefinition {
   parameters: JsonSchema;
   /** Map validated arguments to the wire request the runtime handles. */
   buildRequest: (args: Record<string, unknown>) => BridgeRequest;
+  /** Bridge request timeout for this tool (ms). Omit to use the host default (5000). */
+  timeoutMs?: number;
   /** Reproducible example for the interactive docs. */
   example?: {
     /** Sample arguments the user can run. */
@@ -203,6 +205,92 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       args: { limit: 5 },
       expected:
         "The 5 most recent captured requests with method, URL, status and phase.",
+    },
+  },
+  {
+    name: "get_dom_elements",
+    description:
+      "Query elements of the running page by CSS selector, like document.querySelectorAll in DevTools. For each element returns tag, id, classes, ancestor path, React component name (best effort), attributes, text, ARIA role and accessible name, state (visible, disabled, checked, focused, filled) and on-screen position. Main document only (no iframes or shadow DOM). Read-only: the selector is never executed as code. In strict mode, typed form values, contenteditable text, script/style content, non-allowlisted attributes and URL query strings are omitted. Password values are never returned.",
+    schema: {
+      selector: z
+        .string()
+        .describe("CSS selector, e.g. '#login-form button' or '.item'."),
+      limit: z
+        .number()
+        .int()
+        .positive()
+        .optional()
+        .describe(
+          "Max number of elements to return. Capped by the app's configured ceiling."
+        ),
+      acknowledgeRisk: acknowledgeRiskField,
+    },
+    parameters: {
+      type: "object",
+      properties: {
+        selector: {
+          type: "string",
+          description: "CSS selector, e.g. '#login-form button' or '.item'.",
+        },
+        limit: {
+          type: "number",
+          description:
+            "Max number of elements to return. Capped by the app's configured ceiling.",
+        },
+        ...acknowledgeRiskProperty,
+      },
+      required: ["selector"],
+      additionalProperties: false,
+    },
+    buildRequest: (args) => ({
+      type: "get_dom_elements",
+      selector: typeof args.selector === "string" ? args.selector : "",
+      limit: typeof args.limit === "number" ? args.limit : undefined,
+    }),
+    example: {
+      args: { selector: "#login-form button" },
+      expected:
+        "The matching buttons with role, accessible name, state and position.",
+    },
+  },
+  {
+    name: "get_a11y_report",
+    description:
+      "Accessibility audit of the whole running page with axe-core (main document only). Returns violations and items that need manual review, sorted by impact (critical first), each with rule id, impact, description, help URL and the affected elements (own CSS selector usable with get_dom_elements, ARIA role, accessible name, React component when identifiable, state, position and the axe-core failure message). Passed and inapplicable rules are only counted. Default rules: WCAG 2.0/2.1/2.2 A and AA, or the app's configured tags. Read-only.",
+    schema: {
+      tags: z
+        .array(z.string())
+        .optional()
+        .describe(
+          "axe-core rule tags for this call only, e.g. ['wcag2aa'] or ['best-practice']. Omit or pass [] to use the app default."
+        ),
+      acknowledgeRisk: acknowledgeRiskField,
+    },
+    parameters: {
+      type: "object",
+      properties: {
+        tags: {
+          type: "array",
+          items: { type: "string" },
+          description:
+            "axe-core rule tags for this call only, e.g. ['wcag2aa'] or ['best-practice']. Omit or pass [] to use the app default.",
+        },
+        ...acknowledgeRiskProperty,
+      },
+      additionalProperties: false,
+    },
+    buildRequest: (args) => ({
+      type: "get_a11y_report",
+      tags: Array.isArray(args.tags)
+        ? (args.tags as unknown[]).filter((t): t is string => typeof t === "string")
+        : undefined,
+    }),
+    // Provisional: large pages can take longer than the 5 s default.
+    timeoutMs: 30_000,
+    example: {
+      args: {},
+      expected:
+        "Violations sorted by impact with the affected elements, plus counts of passed and inapplicable rules.",
     },
   },
 ];

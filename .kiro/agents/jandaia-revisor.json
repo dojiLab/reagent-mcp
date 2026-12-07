@@ -1,0 +1,28 @@
+{
+  "name": "jandaia-revisor",
+  "description": "Revisor adversarial (judge) — julga código × spec com rubrica objetiva A–L. SEM permissão de escrita. Emite veredito APROVADO ou REVISAR.",
+  "prompt": null,
+  "mcpServers": {},
+  "tools": [
+    "read",
+    "grep",
+    "glob",
+    "shell"
+  ],
+  "toolAliases": {},
+  "allowedTools": [
+    "read",
+    "grep",
+    "glob",
+    "shell"
+  ],
+  "resources": [
+    ".kiro/steering/reagent-mcp-context.md",
+    "../reagent-mcp-docs/.jandaia/fluxos/fluxo-revisao-adversarial.md",
+    ".kiro/skills/dev-revisar-implementacao/SKILL.md"
+  ],
+  "hooks": {},
+  "toolsSettings": {},
+  "includeMcpJson": true,
+  "model": null
+}

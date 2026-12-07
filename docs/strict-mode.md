@@ -17,6 +17,8 @@ initDebugRuntime({
 |---|---|---|
 | Acesso ao storage | Apenas chaves das allowlists (`localStorage` / `sessionStorage`) | `localStorage` e `sessionStorage` inteiros, allowlists ignoradas |
 | Acesso ao Redux store | Apenas os ramos da allowlist (`redux.allow`); vazia/omitida = nada | Store completo via `get_redux_state` |
+| Acesso ao DOM (`get_dom_elements`) | Sem valores digitados em campos de texto livre e `contenteditable`, sem conteúdo de `script`/`style`/`noscript`, só atributos da lista segura, URLs sem query string e seletores só com atributos da lista segura | Valores digitados, todos os atributos, URLs completas e conteúdo de `script`/`style`/`noscript`. **Senhas continuam ocultas** e o seletor nunca pode testar `[value]` |
+| Auditoria de acessibilidade (`get_a11y_report`) | Elementos afetados seguem as regras da linha acima; trechos de HTML do `axe-core` nunca são retornados | Elementos afetados seguem as regras da linha acima; senhas e HTML do `axe-core` continuam fora |
 | Gate de confirmação no servidor MCP | Não | Sim — exige `acknowledgeRisk: true` antes de qualquer ferramenta |
 
 > O gate de confirmação protege **todas** as ferramentas quando o modo estrito

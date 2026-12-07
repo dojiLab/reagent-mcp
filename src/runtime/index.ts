@@ -30,5 +30,18 @@ export type {
   NetworkAdapterConfig,
   NetworkBodyCaptureConfig,
   AxiosLike,
+  DomAdapterConfig,
+  A11yAdapterConfig,
 } from "./adapters.js";
+export type {
+  DomElementsResult,
+  DomElementInfo,
+  DomElementState,
+  DomRect,
+  A11yReport,
+  A11ySummary,
+  A11yRuleResult,
+  A11yNode,
+  A11yImpact,
+} from "../core/protocol.js";
 export type { NetworkCaptureProfile } from "./network-capture.js";
